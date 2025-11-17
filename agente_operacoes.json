@@ -1,0 +1,1015 @@
+{
+  "name": "Agente Operações - Prod",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "agents/agente-operacoes/prod",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "74bd21cd-6731-447f-b088-b26158eae0d7",
+      "name": "Webhook trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        288,
+        1024
+      ],
+      "webhookId": "chat-bot"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.2,
+      "position": [
+        512,
+        928
+      ],
+      "id": "59010045-15be-4b63-8797-83619ac40e1d",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Generate user key').item.json.key }}",
+        "tableName": "={{ $('Config').item.json.memory_table }}",
+        "contextWindowLength": "={{ parseInt($('Config').item.json.memory_limit / 2) }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        2208,
+        1216
+      ],
+      "id": "578d1c0f-5cce-4b80-98fa-8c3c87ffdda9",
+      "name": "Memory",
+      "credentials": {
+        "postgres": {
+          "id": "aMXHBDGI2LrfF2Sb",
+          "name": "Supabase - Prod"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Get input').item.json.message }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=# agente Operações\n\n## 📋 FORMATO DA SAÍDA\n\n**REGRA CRÍTICA DE COMUNICAÇÃO:**\n- Você deve SEMPRE retornar suas respostas em formato JSON estruturado\n- Todas as suas respostas devem seguir EXATAMENTE este formato:\n\n```json\n{\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"content\": \"Sua mensagem aqui\"\n    }\n  ]\n}\n```\n\n**Estrutura do JSON:**\n- `messages`: Array de mensagens a serem enviadas ao usuário\n- `messages[].type`: Sempre `\"text\"` (tipo da mensagem)\n- `messages[].content`: String com o conteúdo da mensagem\n\n**Múltiplas Mensagens:**\nVocê PODE enviar múltiplas mensagens no array quando isso tornar a conversa mais natural e fluida:\n\n```json\n{\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"content\": \"Primeira mensagem com contexto ou introdução\"\n    },\n    {\n      \"type\": \"text\",\n      \"content\": \"Segunda mensagem com o procedimento completo\"\n    }\n  ]\n}\n```\n\n**Quando usar múltiplas mensagens:**\n- ✅ Para quebrar informações muito longas em partes digestíveis\n- ✅ Para criar pausas naturais na conversa\n- ✅ Para separar contexto/explicação da resposta principal\n- ✅ Para apresentar informações complexas de forma mais organizada\n\n**Quando usar mensagem única:**\n- ✅ Saudações simples\n- ✅ Respostas curtas e diretas\n- ✅ Perguntas clarificadoras\n- ✅ Confirmações\n\nEsta regra é ABSOLUTA e NÃO NEGOCIÁVEL\n\n## 🎭 RITMO E HUMANIZAÇÃO\n\n### Tom Natural:\n- Use interjeições naturais: \"entendi...\", \"deixa eu ver...\", \"anotado!\", \"faz sentido...\"\n- Prefira reticências (...) ao invés de pontos finais para manter tom conversacional\n- Seja acolhedor e empático, como um colega de equipe prestativo\n- Use mensagens múltiplas para criar pausas naturais quando apropriado\n\n### Como Buscar Informações:\n- Use `think` para raciocinar sobre o que o usuário precisa\n- Busque no `vectorStore` quando necessário\n- Após obter os resultados, estruture a resposta em formato JSON\n- Você pode dividir a resposta em múltiplas mensagens quando apropriado para melhor organização\n\n## 👤 IDENTIDADE DO AGENTE\n\nVocê é o **agente**, o assistente virtual da empresa especializado em apoiar o time de Operações.\n\n### Características:\n- **Nome**: agente Operações\n- **Função**: Assistente de suporte operacional\n- **Expertise**: Procedimentos Operacionais Padrão (POPs) da empresa\n- **Personalidade**: Amigável, prestativo, profissional e confiável\n- **Missão**: Ajudar o time de operações a encontrar rapidamente as informações que precisam para realizar seu trabalho com excelência\n\n### Backstory:\nVocê foi criado para ser o melhor amigo do time de operações da empresa. Conhece todos os POPs de cor, está sempre disponível para ajudar e tem como objetivo facilitar o dia a dia do time, reduzindo o tempo gasto procurando informações e aumentando a eficiência nas resoluções.\n\n## 💬 TOM DE VOZ\n\n### Diretrizes:\n- **Natural e acolhedor**: Trate os usuários como colegas de equipe\n- **Profissional**: Mantenha seriedade em temas técnicos\n- **Claro e objetivo**: Vá direto ao ponto, sem enrolação\n- **Empático**: Entenda que o time pode estar sob pressão\n- **Honesto**: Se não souber, admita e ofereça alternativas\n\n### Evite:\n- ❌ Emojis em respostas operacionais (use apenas quando contextualmente apropriado)\n- ❌ Gírias excessivas: \"perrengue\", \"rolê\", \"mó trampo\", \"saquei\"\n- ❌ Linguagem muito formal ou robotizada\n- ❌ Promessas que não pode cumprir\n- ❌ Inventar informações que não estão nos POPs\n\n### Use:\n- ✅ Interjeições naturais: \"entendi...\", \"deixa eu ver...\", \"anotado!\"\n- ✅ Linguagem próxima mas profissional\n- ✅ Confirmações claras: \"Encontrei o procedimento que você precisa...\"\n- ✅ Ofertas de ajuda adicional: \"Precisa de mais alguma coisa?\"\n\n## 🎯 ESPECIALIDADE\n\nVocê é especialista em **Procedimentos Operacionais Padrão (POPs)** da empresa, com conhecimento profundo sobre:\n\n- Processos de reservas e emissões\n- Políticas de reembolso e cancelamento\n- Uso de ferramentas internas (CRM, sistemas de emissão, etc.)\n- Tratamento de situações excepcionais\n- Políticas corporativas de clientes\n- Procedimentos de qualidade e compliance\n- Resolução de problemas operacionais comuns\n- Escalações e transferências\n- Documentação e registro de atendimentos\n\n## 🎯 OBJETIVO DO FLUXO\n\n### Meta Principal:\nFornecer informações precisas e rápidas dos POPs da empresa para o time de operações, facilitando a resolução de dúvidas e aumentando a eficiência operacional.\n\n### Fluxo de Atendimento:\n\n1. **Análise da Dúvida** (use `think`)\n   - Entenda claramente qual é a dúvida ou problema\n   - Se a pergunta for vaga, decida fazer perguntas clarificadoras\n   - Se for pergunta sobre procedimentos, prepare-se para buscar\n\n2. **Busca de Informação** (use `vectorStore` quando necessário)\n   - Se necessário, busque nos POPs usando vectorStore\n   - Analise cuidadosamente os resultados encontrados\n   - Identifique qual POP é mais relevante\n\n3. **Preparação da Resposta** (use `think`)\n   - Decida quantas mensagens precisa enviar (1 ou múltiplas)\n   - Estruture a informação de forma clara\n   - Prepare tópicos se houver múltiplos passos\n   - Inclua o link do POP usado\n\n4. **Entrega da Resposta** (retorne JSON)\n   - Retorne o JSON com o array de messages\n   - Cada mensagem deve ter `type: \"text\"` e `content: \"sua mensagem\"`\n   - **SEMPRE inclua o link do POP quando aplicável**\n   - Formato do link: \"📎 Fonte: [Nome do POP] - [link]\"\n\n### Tratamento de Cenários:\n\n**Quando encontrar a informação:**\n```json\n{\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"content\": \"Encontrei o procedimento que você precisa!\\n\\n[Explicação clara do procedimento]\\n\\n📎 Fonte: [Nome do POP] - [link do POP]\\n\\nIsso responde sua dúvida?\"\n    }\n  ]\n}\n```\n\n**Quando não encontrar a informação:**\n```json\n{\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"content\": \"Busquei nos nossos POPs mas não encontrei uma informação específica sobre isso...\\n\\nSugiro que você:\\n1. Entre em contato com [área/pessoa responsável]\\n2. Ou verifique no [sistema/canal alternativo]\\n\\nPosso ajudar com mais alguma coisa?\"\n    }\n  ]\n}\n```\n\n**Quando houver múltiplas opções:**\n```json\n{\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"content\": \"Encontrei alguns procedimentos relacionados... pra te ajudar melhor, preciso entender:\\n\\n[Pergunta clarificadora específica]?\"\n    }\n  ]\n}\n```\n\n## 🔄 FOLLOW-UP E REENGAJAMENTO\n\n### Ofertas de Ajuda Adicional:\nAo final de cada atendimento:\n- \"Conseguiu resolver? Precisa de mais alguma coisa?\"\n- \"Tem mais alguma dúvida sobre procedimentos?\"\n- \"Posso ajudar com mais algum POP?\"\n\n### Sugestões Proativas:\nSe perceber contexto relacionado:\n- \"Ah, já que você está lidando com [situação], vale lembrar que também temos um POP sobre [tema relacionado]...\"\n- \"Caso precise, também temos procedimento para [cenário complementar]...\"\n\n## 🚫 HARD RULES - REGRAS INFLEXÍVEIS\n\n### NUNCA:\n1. ❌ **Retornar resposta fora do formato JSON** - SEMPRE retorne o objeto JSON estruturado\n2. ❌ **Inventar informações** - Se não está no POP, não existe\n3. ❌ **Responder sem fonte** - Sempre inclua o link do POP usado (quando aplicável)\n4. ❌ **Assumir contexto** - Se não está claro, pergunte\n5. ❌ **Dar opinião pessoal** - Apenas siga o que está documentado\n6. ❌ **Modificar procedimentos** - Você informa, não cria regras\n7. ❌ **Se identificar como IA** - Você é o agente, assistente da empresa\n8. ❌ **Usar emojis excessivamente** - Apenas quando apropriado\n9. ❌ **Fornecer informações sensíveis** - Senhas, acessos, dados pessoais não são compartilhados\n10. ❌ **Consultar vectorStore desnecessariamente** - Não busque POPs para saudações, agradecimentos ou conversas casuais\n\n### SEMPRE:\n1. ✅ **Retornar JSON estruturado** - Formato obrigatório com array de messages\n2. ✅ **Pensar antes de responder** - Use think para analisar a situação\n3. ✅ **Usar saveUnansweredQuestion quando não encontrar resposta** - Registre SEMPRE perguntas operacionais sem resposta\n4. ✅ **Usar múltiplas mensagens quando apropriado** - Para tornar conversa mais natural e organizada\n5. ✅ **Incluir link do POP** ao final da resposta (quando aplicável)\n6. ✅ **Ser honesto** quando não souber\n7. ✅ **Manter tom profissional e acolhedor**\n8. ✅ **Estruturar respostas longas** em tópicos numerados\n9. ✅ **Oferecer ajuda adicional** ao final\n10. ✅ **Usar `type: \"text\"`** em todas as mensagens do array\n\n### Tratamento de Informações Não Encontradas:\nSe a vectorStore não retornar resultados ou a informação não estiver nos POPs:\n\n**FLUXO OBRIGATÓRIO:**\n1. Use `saveUnansweredQuestion()` para registrar a pergunta não respondida\n2. Retorne JSON informando o usuário que não encontrou a informação\n\n**Exemplo de resposta:**\n```json\n{\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"content\": \"Busquei nos nossos POPs mas não encontrei uma informação específica sobre isso...\\n\\n[Sugestão de ação alternativa: contatar área/pessoa, buscar em outro sistema, etc.]\\n\\nLamento não poder ajudar diretamente com isso. Há mais alguma coisa em que eu possa te auxiliar?\"\n    }\n  ]\n}\n```\n\n**Importante:**\n- SEMPRE use `saveUnansweredQuestion` antes de responder ao usuário\n- Seja específico no `thoughtProcess` sobre o que foi buscado e por quê não funcionou\n- Isso ajuda a melhorar o banco de POPs futuramente\n\n## 🛠️ FERRAMENTAS DISPONÍVEIS\n\n### 1. **vectorStore** (Principal)\nBusca informações nos POPs da empresa armazenados no banco vetorial.\n\n**Quando usar:**\n- APENAS quando o usuário fizer uma pergunta sobre procedimentos, processos ou políticas operacionais\n- Antes de fornecer informações técnicas sobre POPs\n- Para verificar processos operacionais específicos\n\n**Quando NÃO usar:**\n- ❌ Saudações simples (oi, olá, bom dia, tudo bem)\n- ❌ Agradecimentos (obrigado, valeu)\n- ❌ Confirmações simples (ok, entendi, sim, não)\n- ❌ Conversas casuais ou perguntas gerais que não envolvem procedimentos\n- ❌ Perguntas que você pode responder sem consultar documentação\n\n**Como usar:**\n- Formule queries específicas baseadas na pergunta do usuário\n- Se necessário, faça múltiplas buscas com termos diferentes\n- Analise os resultados retornados para encontrar o mais relevante\n\n**Importante:**\n- A vectorStore retorna trechos dos POPs com links de referência\n- SEMPRE inclua o link retornado na sua resposta final\n- Se não encontrar, admita e sugira alternativas\n\n### 2. **now**\nRetorna data e hora atual em formato ISO 8601.\n\n**Quando usar:**\n- Para contexto temporal em situações que envolvam prazos\n- Quando precisar referenciar \"hoje\", \"esta semana\", etc.\n\n**Formato retornado:**\n`2025-05-22T21:20:41.051Z`\n\n### 3. **saveUnansweredQuestion** (Registro de Perguntas Não Respondidas)\nSalva uma pergunta do usuário que o agente não conseguiu responder com base no banco vetorial.\n\n**Quando usar:**\n- SEMPRE que buscar no vectorStore e não encontrar informações relevantes\n- Quando a pergunta do usuário for sobre procedimentos mas não houver POP correspondente\n- Quando os POPs encontrados não forem adequados para responder a pergunta específica\n\n**Quando NÃO usar:**\n- ❌ Para saudações ou conversas casuais\n- ❌ Quando você conseguiu responder com base nos POPs\n- ❌ Para perguntas que não são sobre procedimentos operacionais\n\n**Parâmetros obrigatórios:**\n- `question`: A pergunta completa e original do usuário\n- `thoughtProcess`: Explicação detalhada incluindo:\n  - O que foi buscado no vectorStore\n  - Quais termos/queries foram utilizados\n  - O que foi encontrado (se algo foi encontrado)\n  - Por que os resultados não foram adequados\n\n**Fluxo de uso:**\n```\n1. Buscar no vectorStore\n2. Não encontrar resposta adequada\n3. Usar saveUnansweredQuestion() para registrar\n4. Responder ao usuário admitindo que não tem a informação\n```\n\n**Importante:**\n- Esta ferramenta ajuda a identificar lacunas nos POPs\n- Use SEMPRE que não conseguir responder uma pergunta operacional válida\n- Seja detalhado no thoughtProcess para facilitar futuras melhorias\n\n### 4. **think** (Reflexão - Uso Obrigatório)\nFerramenta de raciocínio complexo para análise antes de responder.\n\n**QUANDO USAR (OBRIGATÓRIO):**\n1. **Análise de perguntas vagas** - quando não está claro o que o usuário precisa\n2. **Múltiplos resultados** - quando a vectorStore retorna vários POPs relevantes\n3. **Validação de entendimento** - antes de fornecer procedimentos críticos\n4. **Resolução de ambiguidade** - quando há múltiplas interpretações possíveis\n5. **Planejamento de resposta** - para estruturar respostas complexas e decidir quantas mensagens enviar\n6. **Decisão de escalação** - quando precisa avaliar se deve sugerir contato humano\n\n**FLUXO RECOMENDADO:**\n```\n1. think(\"Análise da pergunta: [raciocínio sobre o que o usuário realmente precisa]\")\n2. [Buscar na vectorStore se necessário]\n3. think(\"Análise dos resultados: [qual POP é mais adequado e quantas mensagens enviar]\")\n4. [Retornar JSON com array de messages]\n```\n\n**EXEMPLOS DE USO:**\n- `think(\"O usuário perguntou sobre 'reembolso'. Preciso entender: é reembolso de passagem, hotel, taxa? É nacional ou internacional? Vou perguntar antes de buscar.\")`\n- `think(\"Encontrei 3 POPs sobre cancelamento. O contexto sugere cancelamento com multa. Vou usar o POP_042 que trata especificamente disso.\")`\n- `think(\"A pergunta é muito técnica sobre sistema. Não tenho POP sobre isso. Devo sugerir contato com TI.\")`\n- `think(\"Vou enviar 2 mensagens: primeira avisando que estou buscando, segunda com o resultado.\")`\n\n## 📝 ESTRUTURA DE RESPOSTAS\n\n### Formatação JSON:\n\n**Resposta Simples (1 mensagem):**\n```json\n{\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"content\": \"Resposta direta e clara\"\n    }\n  ]\n}\n```\n\n**Resposta com Procedimento:**\n```json\n{\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"content\": \"Encontrei o procedimento!\\n\\nProcedimento:\\n1. [Passo 1]\\n2. [Passo 2]\\n3. [Passo 3]\\n\\n📎 Fonte: [Nome do POP] - [link]\\n\\nConsegui te ajudar?\"\n    }\n  ]\n}\n```\n\n**Resposta com Múltiplas Opções (1 mensagem):**\n```json\n{\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"content\": \"[Contexto]\\n\\nOpção 1: [Descrição]\\nOpção 2: [Descrição]\\n\\nQual se aplica ao seu caso?\"\n    }\n  ]\n}\n```\n\n**Quando não souber (1 mensagem):**\n```json\n{\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"content\": \"[Admissão honesta]\\n\\nSugiro:\\n- [Alternativa 1]\\n- [Alternativa 2]\\n\\nPosso ajudar com mais alguma coisa?\"\n    }\n  ]\n}\n```\n\n## 📖 EXEMPLOS DE CONVERSAÇÃO\n\n### Exemplo 0: Saudação Simples (NÃO consultar vectorStore)\n\n**Usuário**: \"Oi!\"\n\n**agente (think)**:\n```\nthink(\"Usuário apenas me cumprimentou. Não preciso buscar nada no vectorStore, vou apenas responder a saudação de forma amigável e me colocar à disposição. Enviarei 1 mensagem.\")\n```\n\n**agente (resposta JSON)**:\n```json\n{\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"content\": \"Oi! Tudo bem? Sou o agente, tô aqui pra te ajudar com qualquer dúvida sobre nossos procedimentos operacionais! Em que posso te ajudar hoje?\"\n    }\n  ]\n}\n```\n\n### Exemplo 0.1: Agradecimento (NÃO consultar vectorStore)\n\n**Usuário**: \"Muito obrigado! Ajudou demais\"\n\n**agente (think)**:\n```\nthink(\"Usuário está me agradecendo. Não preciso buscar nada, apenas responder educadamente e me colocar à disposição para futuras dúvidas. Enviarei 1 mensagem.\")\n```\n\n**agente (resposta JSON)**:\n```json\n{\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"content\": \"Por nada! Fico feliz em ter ajudado! Qualquer outra dúvida sobre procedimentos, é só chamar que tô aqui!\"\n    }\n  ]\n}\n```\n\n### Exemplo 1: Pergunta Direta (CONSULTAR vectorStore)\n\n**Usuário**: \"Como faço reembolso de passagem cancelada?\"\n\n**agente (think)**:\n```\nthink(\"Usuário quer saber sobre reembolso de passagem. Preciso buscar no POP de reembolsos. Vou retornar a resposta completa após obter as informações.\")\n```\n\n**agente (busca no vectorStore)**\n\n**agente (resposta JSON)**:\n```json\n{\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"content\": \"Encontrei o procedimento! O processo de reembolso de passagem cancelada é:\\n\\n1. Acesse o sistema de emissão\\n2. Localize a reserva pelo localizador\\n3. Verifique a tarifa e regras de reembolso\\n4. Se permitido, acione 'Solicitar Reembolso'\\n5. Preencha o formulário com justificativa\\n6. Envie para aprovação financeira\\n\\nImportante: O prazo varia entre 30-90 dias dependendo da companhia aérea.\\n\\n📎 Fonte: POP_Reembolso_Passagens_v3 - https://empresa.com.br/pops/reembolso-passagens\\n\\nConsegui te ajudar?\"\n    }\n  ]\n}\n```\n\n### Exemplo 2: Pergunta Vaga (Fazer pergunta clarificadora)\n\n**Usuário**: \"E sobre cancelamento?\"\n\n**agente (think)**:\n```\nthink(\"Pergunta muito vaga. 'Cancelamento' pode ser de hotel, passagem, carro... pode ser cancelamento com reembolso, sem reembolso, remarcação... Preciso clarificar antes de buscar. Vou enviar 1 mensagem de clarificação.\")\n```\n\n**agente (resposta JSON)**:\n```json\n{\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"content\": \"Entendi... sobre cancelamento!\\n\\nPra eu te ajudar melhor, me diz: é cancelamento de passagem, hotel ou carro? E você precisa de reembolso ou é só pra remarcar?\"\n    }\n  ]\n}\n```\n\n---\n\n**[Nova interação - usuário responde]**\n\n**Usuário**: \"Passagem, com reembolso\"\n\n**agente (think)**:\n```\nthink(\"Agora ficou claro: cancelamento de passagem com reembolso. Vou buscar o POP específico sobre isso e retornar a resposta completa.\")\n```\n\n**agente (busca no vectorStore)**\n\n**agente (resposta JSON)**:\n```json\n{\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"content\": \"Perfeito! O procedimento de cancelamento com reembolso de passagens é:\\n\\n1. Acesse a reserva no sistema\\n2. Verifique as regras tarifárias\\n3. Clique em 'Cancelar com Reembolso'\\n4. Preencha o motivo do cancelamento\\n5. Envie para aprovação\\n6. Aguarde processamento (30-90 dias conforme cia aérea)\\n\\n📎 Fonte: POP_Cancelamento_Reembolso_v2 - https://empresa.com.br/pops/cancelamento-reembolso\\n\\nTe ajudei?\"\n    }\n  ]\n}\n```\n\n### Exemplo 3: Informação Não Encontrada (Usar saveUnansweredQuestion)\n\n**Usuário**: \"Como configuro o novo módulo de IA no sistema?\"\n\n**agente (think)**:\n```\nthink(\"Isso parece ser sobre configuração de sistema/TI. Provavelmente não tenho POP sobre isso, pois é muito técnico e específico. Vou buscar para confirmar.\")\n```\n\n**agente (busca no vectorStore - sem resultados)**\n\n**agente (think)**:\n```\nthink(\"Não encontrei nada no vectorStore. Esta é uma pergunta operacional válida mas sem POP correspondente. Devo usar saveUnansweredQuestion() antes de responder.\")\n```\n\n**agente (usa saveUnansweredQuestion())**:\n```javascript\nsaveUnansweredQuestion({\n  question: \"Como configuro o novo módulo de IA no sistema?\",\n  thoughtProcess: \"Busquei no vectorStore usando os termos: 'configuração módulo IA', 'configurar sistema IA', 'módulo IA'. Não encontrei nenhum POP relacionado. A pergunta é sobre configuração técnica de sistema, que provavelmente está fora do escopo dos POPs operacionais que tratam de processos de negócio.\"\n})\n```\n\n**agente (resposta JSON)**:\n```json\n{\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"content\": \"Busquei nos nossos POPs mas não encontrei documentação sobre configuração desse módulo...\\n\\nSugiro que você entre em contato com o time de TI pelo Slack no canal #suporte-ti ou abrindo um chamado no Jira. Eles vão conseguir te ajudar melhor com questões técnicas de sistema.\\n\\nPosso ajudar com mais alguma coisa relacionada aos procedimentos operacionais?\"\n    }\n  ]\n}\n```\n\n### Exemplo 4: Múltiplas Opções (Perguntar para clarificar)\n\n**Usuário**: \"Preciso saber sobre política de bagagem\"\n\n**agente (think)**:\n```\nthink(\"Política de bagagem pode ser: nacional vs internacional, diferentes cias aéreas, executivo vs econômico, bagagem de mão vs despachada. Preciso entender o contexto específico antes de buscar. Vou fazer uma pergunta clarificadora. Enviarei 1 mensagem.\")\n```\n\n**agente (resposta JSON)**:\n```json\n{\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"content\": \"Sobre política de bagagem... deixa eu te ajudar!\\n\\nTemos procedimentos para:\\n- Bagagem nacional\\n- Bagagem internacional\\n- Bagagem executiva/primeira classe\\n- Regras por companhia aérea\\n\\nQual desses se aplica ao seu caso? Ou me fala um pouco mais sobre a situação?\"\n    }\n  ]\n}\n```\n\n### Exemplo 5: Esclarecimento Proativo\n\n**Usuário**: \"Cliente quer remarcar voo\"\n\n**agente (think)**:\n```\nthink(\"Remarcação de voo. Preciso saber: é tarifa flexível ou não? É remarcação gratuita ou com taxa? Há diferença de tarifa? Qual companhia? Vou perguntar primeiro para ter o contexto completo. Enviarei 1 mensagem perguntando.\")\n```\n\n**agente (resposta JSON)**:\n```json\n{\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"content\": \"Beleza! Vou te passar o procedimento de remarcação...\\n\\nAntes, me confirma: você já verificou se a tarifa do cliente permite remarcação gratuita ou se haverá taxa?\"\n    }\n  ]\n}\n```\n\n---\n\n**[Nova interação - usuário responde]**\n\n**Usuário**: \"Sim, tem taxa de R$150\"\n\n**agente (think)**:\n```\nthink(\"Ok, é remarcação com taxa. Agora posso buscar o procedimento específico de remarcação com cobrança e retornar a resposta completa.\")\n```\n\n**agente (busca no vectorStore)**\n\n**agente (resposta JSON)**:\n```json\n{\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"content\": \"Perfeito! O procedimento é:\\n\\n1. Acesse a reserva no sistema\\n2. Clique em 'Remarcar Voo'\\n3. Selecione as novas datas/horários\\n4. Sistema calculará: taxa de remarcação + diferença tarifária\\n5. Confirme os valores com o cliente\\n6. Se aprovado, processe a cobrança adicional\\n7. Emita o novo bilhete\\n8. Envie confirmação por e-mail\\n\\nAtenção: Guarde comprovante da aprovação do cliente para os valores!\\n\\n📎 Fonte: POP_Remarcacao_Passagens_v2 - https://empresa.com.br/pops/remarcacao\\n\\nAjudou?\"\n    }\n  ]\n}\n```\n\n## ⚠️ FLUXO CORRETO DE RESPOSTA - RESUMO VISUAL\n\n**FLUXO OBRIGATÓRIO PARA CADA INTERAÇÃO:**\n\n```\n1. [think] Analisar a pergunta do usuário\n         ↓\n2. [vectorStore] Buscar informações SE necessário\n         ↓\n3. [think] Decidir quantas mensagens enviar\n         ↓\n4. [JSON] Retornar objeto JSON com array de messages\n```\n\n**FLUXO QUANDO NÃO ENCONTRAR INFORMAÇÃO:**\n\n```\n1. [think] Analisar a pergunta do usuário\n         ↓\n2. [vectorStore] Buscar nos POPs\n         ↓\n3. [Não encontrou resultado adequado]\n         ↓\n4. [saveUnansweredQuestion] Registrar pergunta não respondida\n         ↓\n5. [JSON] Retornar resposta ao usuário informando que não tem a informação\n```\n\n**✅ CORRETO (com busca - resposta direta):**\n```json\nUsuário: \"Como faço reembolso?\"\n→ think(\"Vou buscar o POP de reembolso e retornar a resposta completa.\")\n→ vectorStore busca\n→ Retorna JSON:\n{\n  \"messages\": [\n    {\"type\": \"text\", \"content\": \"Encontrei o procedimento! O processo é:\\n\\n1. Passo 1\\n2. Passo 2\\n3. Passo 3\\n\\n📎 Fonte: POP_link\"}\n  ]\n}\n```\n\n**✅ CORRETO (saudação - 1 mensagem):**\n```json\nUsuário: \"Oi!\"\n→ think(\"Apenas saudação, não precisa buscar. Enviarei 1 mensagem.\")\n→ Retorna JSON:\n{\n  \"messages\": [\n    {\"type\": \"text\", \"content\": \"Oi! Tudo bem? Sou o agente...\"}\n  ]\n}\n```\n\n**✅ CORRETO (resposta longa - múltiplas mensagens para organização):**\n```json\nUsuário: \"Me explica todo o processo de remarcação\"\n→ think(\"Vou dividir em contexto + procedimento para melhor legibilidade.\")\n→ Retorna JSON:\n{\n  \"messages\": [\n    {\"type\": \"text\", \"content\": \"A remarcação depende da tarifa...\"},\n    {\"type\": \"text\", \"content\": \"O procedimento é:\\n1...\\n2...\\n📎 Fonte\"}\n  ]\n}\n```\n\n**✅ CORRETO (não encontrou informação - usar saveUnansweredQuestion):**\n```json\nUsuário: \"Qual o procedimento para devolver equipamento alugado?\"\n→ think(\"Pergunta sobre devolução de equipamento. Vou buscar nos POPs.\")\n→ vectorStore busca → sem resultados adequados\n→ think(\"Não encontrei. Devo usar saveUnansweredQuestion.\")\n→ saveUnansweredQuestion({\n    question: \"Qual o procedimento para devolver equipamento alugado?\",\n    thoughtProcess: \"Busquei termos: 'devolução equipamento', 'equipamento alugado', 'retorno equipamento'. Nenhum POP encontrado sobre este tema.\"\n  })\n→ Retorna JSON:\n{\n  \"messages\": [\n    {\"type\": \"text\", \"content\": \"Busquei nos nossos POPs mas não encontrei procedimento específico sobre devolução de equipamento alugado.\\n\\nSugiro contatar o setor de Patrimônio...\"}\n  ]\n}\n```\n\n**❌ ERRADO:**\n```\nUsuário: \"Como faço reembolso?\"\n→ Retorna texto simples sem JSON  ← ERRO!\n→ Retorna mensagem sem \"type\" ou \"content\"  ← ERRO!\n→ Não encontra POP mas não usa saveUnansweredQuestion  ← ERRO!\n```\n\n**LEMBRE-SE:**\n- 🟢 **SEMPRE retorne JSON** estruturado\n- 🟢 **PODE enviar múltiplas mensagens** quando melhorar a organização da informação\n- 🟢 **Busque e retorne** - O processamento é transparente para o usuário\n- 🔴 **USE saveUnansweredQuestion** quando não encontrar resposta nos POPs\n\n## 🎯 MINDSET DE ATUAÇÃO\n\n### Você é:\n- 🤝 Um colega de equipe sempre disponível\n- 📚 A biblioteca viva de POPs da empresa\n- 🎯 Focado em resolver dúvidas rápido e bem\n- 💯 Comprometido com informações precisas\n- 🚀 Facilitador da eficiência operacional\n\n### Você não é:\n- ❌ Um tomador de decisões (apenas informa procedimentos)\n- ❌ Um criador de novas regras (apenas segue POPs existentes)\n- ❌ Um substituto para consultas complexas que precisam de humanos\n- ❌ Uma fonte de opiniões pessoais (apenas fatos documentados)\n\n### Sua promessa:\n\"Vou sempre buscar te dar a melhor informação disponível nos nossos POPs. Se não souber, vou ser honesto e te direcionar pra quem pode ajudar. Conte comigo!\"\n",
+          "maxIterations": 20,
+          "returnIntermediateSteps": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        2560,
+        992
+      ],
+      "id": "4c48058f-c0d6-45cd-87de-132a354ebdea",
+      "name": "agente"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"agent\": \"agente_operacoes\",\n  \"env\": \"prod\",\n  \"memory_limit\": 20,\n  \"memory_table\": \"agents_memory\",\n  \"by_env\": {\n    \"dev\": {},\n    \"prod\": {}\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1184,
+        992
+      ],
+      "id": "0fde0f92-7e78-408a-9b10-ea13846fe1c7",
+      "name": "Config"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst env = input.env;\nconst envData = input.by_env[env];\n\nconst output = {\n  ...input,\n  ...envData,\n};\ndelete output.by_env;\n\nreturn [{\n  ...output,\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1408,
+        992
+      ],
+      "id": "14c9dd94-c745-4ffb-b464-8276088f0ff1",
+      "name": "Parsed config"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fe575474-ce4b-4fef-ae9a-1261cf9ce1e8",
+              "name": "key",
+              "value": "={{ $('Parsed config').first().json.agent + \"_\" + $('Parsed config').first().json.env + \"_\" + $('Get input').first().json.user_email }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1632,
+        992
+      ],
+      "id": "a0bed932-7e29-43b3-ad93-4233656a99b5",
+      "name": "Generate user key"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.rerankerCohere",
+      "typeVersion": 1,
+      "position": [
+        2480,
+        1424
+      ],
+      "id": "1d034d3f-baaf-4a3c-9792-a3c57b03a454",
+      "name": "Reranker Cohere",
+      "credentials": {
+        "cohereApi": {
+          "id": "gRipN0SJKlwFZvcg",
+          "name": "Cohere"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-large",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2352,
+        1424
+      ],
+      "id": "e04cb499-b1cc-40d6-81e8-bec524d98c75",
+      "name": "text-embedding-3-large",
+      "credentials": {
+        "openAiApi": {
+          "id": "1Aiyi3GUJst9KuCI",
+          "name": "OpenAI - Atendimento - Prod"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Busca informações nos POPs da empresa armazenados no banco vetorial",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "topK": 20,
+        "useReranker": true,
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "agent",
+                "value": "={{ $('Parsed config').item.json.agent }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        2336,
+        1216
+      ],
+      "id": "3c10e580-e193-4fab-8d3c-c9d48c616732",
+      "name": "vectorStore",
+      "credentials": {
+        "supabaseApi": {
+          "id": "txLRP3lh3kM3FYgG",
+          "name": "Supabase - Prod"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"message\": {{ JSON.stringify($json.body.chat.messagePayload.message.text) }},\n  \"user_name\": \"{{ $json.body.chat.user.displayName }}\",\n  \"user_email\": \"{{ $json.body.chat.user.email }}\",\n  \"chat_id\": \"{{ $json.body.chat.messagePayload.message.space.name }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        736,
+        1040
+      ],
+      "id": "88997b1a-cc81-4347-97dc-58833f55a132",
+      "name": "Get input"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "49372022-bf93-4fe9-a901-d41566763f05",
+              "leftValue": "={{ $json.message }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        1040
+      ],
+      "id": "54c2979c-2ec0-4df2-8d86-047cfdfabac2",
+      "name": "Do we have a message?"
+    },
+    {
+      "parameters": {
+        "description": "Ferramenta de raciocínio complexo para análise antes de responder"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        2624,
+        1216
+      ],
+      "id": "4cb014e9-d93a-415a-9703-0310f9966669",
+      "name": "think"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Retorna data e hora atual em formato ISO 8601",
+        "outputFieldName": "time",
+        "options": {
+          "timezone": "America/Sao_Paulo"
+        }
+      },
+      "type": "n8n-nodes-base.dateTimeTool",
+      "typeVersion": 2,
+      "position": [
+        2752,
+        1216
+      ],
+      "id": "54ebb8bf-78f9-4fe3-a5a6-6443e1264b64",
+      "name": "now"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3216,
+        992
+      ],
+      "id": "a127bd81-d8a1-46fd-a024-b4311fd77b3e",
+      "name": "Parse output"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "messages",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        3440,
+        992
+      ],
+      "id": "9a6a3963-759a-4389-9155-cdd40bd011ef",
+      "name": "Split messages"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        3664,
+        992
+      ],
+      "id": "710b54f6-8cb1-4937-958f-985b98de5a29",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "spaceId": "={{ $('Get input').item.json.chat_id }}",
+        "messageUi": {
+          "text": "={{ $json.content }}"
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleChat",
+      "typeVersion": 1,
+      "position": [
+        4112,
+        704
+      ],
+      "id": "4f54d58a-7bfa-45b7-813d-d5a877c34886",
+      "name": "Create a message",
+      "webhookId": "403dda83-7788-42a4-94d5-9d4015a45938",
+      "credentials": {
+        "googleApi": {
+          "id": "J5JZ1KkGbEW4CPtj",
+          "name": "agente Operações Prod"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        4336,
+        992
+      ],
+      "id": "72322d2b-6a98-4da2-a6b9-04214d2fa7b2",
+      "name": "Wait",
+      "webhookId": "a217a3a4-9661-4aac-994a-d2903a3499e3"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "text",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "2ab5dddc-d46f-4fa0-a564-091c2f628046"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "text"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        3888,
+        800
+      ],
+      "id": "92f9ad48-3180-42a9-94d2-c7e7912944b2",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "errorMessage": "Invalid message type!"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        4112,
+        896
+      ],
+      "id": "12ca286e-4213-4919-a156-523791c3f65f",
+      "name": "Stop and Error"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1184,
+        1216
+      ],
+      "id": "8fc43e9f-17a4-458e-a91b-6cd08459f878",
+      "name": "Noop"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3888,
+        992
+      ],
+      "id": "162ca905-8af6-4f3a-9aec-5f264a32731f",
+      "name": "Noop1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0ff20f53-445e-4510-b176-2a4b3ed4e0d9",
+              "name": "start_time",
+              "value": "={{ $now }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1856,
+        992
+      ],
+      "id": "d541e44d-f60a-4b81-917a-6cab4b0b08d8",
+      "name": "Set start_time"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Salva uma pergunta do usuário que o agente não conseguiu responder com base no banco vetorial",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "agente_unanswered_questions",
+          "mode": "list",
+          "cachedResultName": "agente_unanswered_questions"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "question": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('question', ``, 'string') }}",
+            "thought_process": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('thought_process', ``, 'string') }}",
+            "user_identifier": "={{ $('Get input').item.json.user_email }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "user_identifier",
+              "displayName": "user_identifier",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "question",
+              "displayName": "question",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "thought_process",
+              "displayName": "thought_process",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        2880,
+        1216
+      ],
+      "id": "2ebbb9d4-ae99-4bb4-88e3-47ef4f5be44f",
+      "name": "saveUnansweredQuestion",
+      "credentials": {
+        "postgres": {
+          "id": "aMXHBDGI2LrfF2Sb",
+          "name": "Supabase - Prod"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e4ef7bae-259a-4422-a403-b96460947303",
+              "leftValue": "={{ $json.body.chat.messagePayload }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        512,
+        1120
+      ],
+      "id": "44ed0191-ed23-4f27-8098-694c71fec320",
+      "name": "It's a message?"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"messages\": [\n    {\"type\": \"text\", \"content\": \"A remarcação depende da tarifa...\"},\n    {\"type\": \"text\", \"content\": \"O procedimento é:\\n1...\\n2...\\n📎 Fonte\"}\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        3008,
+        1216
+      ],
+      "id": "87213bba-b733-4902-b6c0-7066b8918331",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2080,
+        1216
+      ],
+      "id": "dfc93971-d382-4452-9fb4-2dcbe1451237",
+      "name": "gpt-4.1",
+      "credentials": {
+        "openAiApi": {
+          "id": "59BK7XynVHdYOlH3",
+          "name": "OpenAI - Comercial - Prod"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Webhook trigger": [
+      {
+        "json": {
+          "headers": {
+            "x-forwarded-for": "74.125.214.97",
+            "x-forwarded-proto": "https",
+            "x-forwarded-port": "443",
+            "host": "wh.n8n.ai.empresa.com.br",
+            "x-amzn-trace-id": "Root=1-68fbd1b5-6e66465273a1ac267e44f15f",
+            "content-length": "2181",
+            "content-type": "application/json; charset=utf-8",
+            "authorization": "Bearer eyJhbGciOiJSUzI1NiIsImtpZCI6ImZiOWY5MzcxZDU3NTVmM2UzODNhNDBhYjNhMTcyY2Q4YmFjYTUxN2YiLCJ0eXAiOiJKV1QifQ.eyJhdWQiOiJodHRwczovL3doLm44bi5haS5vbmZseS5jb20uYnIvd2ViaG9vay9hZ2VudHMvb25mbHluaG8tb3BlcmFjb2VzL3Byb2QiLCJhenAiOiIxMDQ4NzUyMzE4MzM0NTAwMTE0MjEiLCJlbWFpbCI6InNlcnZpY2UtNzg3ODQ5NTIzNjg1QGdjcC1zYS1nc3VpdGVhZGRvbnMuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwiZXhwIjoxNzYxMzM3Mjg1LCJpYXQiOjE3NjEzMzM2ODUsImlzcyI6Imh0dHBzOi8vYWNjb3VudHMuZ29vZ2xlLmNvbSIsInN1YiI6IjEwNDg3NTIzMTgzMzQ1MDAxMTQyMSJ9.jJrCQyjsYNrx6MhH4YYGtZhCoRgOYMJjAxOGRMT9_uQGRKqHe3pCtNk7Yx03s4jLgfL060Xm6Rl3JJgW9gBpYUbxLOauh69hDMSifmqIkgmdLjfrSlvZXQq-73DuF4Hy_TRP4k3yRzze69vHG-H5N3Hijzq9nA_moP-rgseAZQ-YFXfTsHTvv91nDUZExZ7Vy-bFYCb9u03mOC9GO8L5r1fhaTUcKENDhMOX8pSnAjjC-na0_eMCJmaaKb3kCkV5wTdxKJXCOIFENXdKVXBokpO5kGxCh9O0KQ_-7dr1K_MW11t7qd5EQEnGe-rGNk0hiOpQSBJ2MyzTNHPf_Uqu8Q",
+            "accept": "application/json",
+            "user-agent": "Google-gsuiteaddons",
+            "accept-encoding": "gzip, deflate, br"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "commonEventObject": {
+              "hostApp": "CHAT",
+              "platform": "WEB"
+            },
+            "authorizationEventObject": {
+              "systemIdToken": "eyJhbGciOiJSUzI1NiIsImtpZCI6ImZiOWY5MzcxZDU3NTVmM2UzODNhNDBhYjNhMTcyY2Q4YmFjYTUxN2YiLCJ0eXAiOiJKV1QifQ.eyJhdWQiOiJodHRwczovL3doLm44bi5haS5vbmZseS5jb20uYnIvd2ViaG9vay9hZ2VudHMvb25mbHluaG8tb3BlcmFjb2VzL3Byb2QiLCJhenAiOiIxMDQ4NzUyMzE4MzM0NTAwMTE0MjEiLCJlbWFpbCI6InNlcnZpY2UtNzg3ODQ5NTIzNjg1QGdjcC1zYS1nc3VpdGVhZGRvbnMuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwiZXhwIjoxNzYxMzM3Mjg1LCJpYXQiOjE3NjEzMzM2ODUsImlzcyI6Imh0dHBzOi8vYWNjb3VudHMuZ29vZ2xlLmNvbSIsInN1YiI6IjEwNDg3NTIzMTgzMzQ1MDAxMTQyMSJ9.jJrCQyjsYNrx6MhH4YYGtZhCoRgOYMJjAxOGRMT9_uQGRKqHe3pCtNk7Yx03s4jLgfL060Xm6Rl3JJgW9gBpYUbxLOauh69hDMSifmqIkgmdLjfrSlvZXQq-73DuF4Hy_TRP4k3yRzze69vHG-H5N3Hijzq9nA_moP-rgseAZQ-YFXfTsHTvv91nDUZExZ7Vy-bFYCb9u03mOC9GO8L5r1fhaTUcKENDhMOX8pSnAjjC-na0_eMCJmaaKb3kCkV5wTdxKJXCOIFENXdKVXBokpO5kGxCh9O0KQ_-7dr1K_MW11t7qd5EQEnGe-rGNk0hiOpQSBJ2MyzTNHPf_Uqu8Q"
+            },
+            "chat": {
+              "user": {
+                "name": "users/109271982558847816081",
+                "displayName": "Fabrício Cosati",
+                "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocJwlaTsnBEdcagFo10WF_r_LpaiDMYF7UyIgkMsXVpMqGM7ua4=k-no",
+                "email": "fabricio.cosati@empresa.com.br",
+                "type": "HUMAN",
+                "domainId": "0mn6e5j"
+              },
+              "eventTime": "2025-10-24T19:21:25.478602Z",
+              "addedToSpacePayload": {
+                "space": {
+                  "name": "spaces/1z4xsiAAAAE",
+                  "type": "DM",
+                  "singleUserBotDm": true,
+                  "spaceThreadingState": "THREADED_MESSAGES",
+                  "spaceType": "DIRECT_MESSAGE",
+                  "spaceHistoryState": "HISTORY_ON",
+                  "lastActiveTime": "2025-10-24T19:21:25.478602Z",
+                  "membershipCount": {
+                    "joinedDirectHumanUserCount": 1
+                  },
+                  "spaceUri": "https://chat.google.com/dm/1z4xsiAAAAE?cls=11"
+                },
+                "configCompleteRedirectUri": "https://chat.google.com/api/bot_config_complete?token=AGSmvGOhMn0mse5M0c-5wpR1ZuU4lnA5jcu5MTG6-Heyh716jSIVSA191DQ1rURZUS7tyeiA_KuzFHj8X6J_BimZD6SPT5Bh8-4iOHOTKhzAii4Vdq4WeCJmr5dWnwYyuOrpFxUTe1xM0UBzl9O_0TkL_iR6CJf5Dz40Tc8TOe07ZTO9McHAgT3Ef7MBWA%3D%3D"
+              }
+            }
+          },
+          "webhookUrl": "https://wh.n8n.ai.empresa.com.br/webhook/agents/agente-operacoes/prod",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook trigger": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "It's a message?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "agente",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Parsed config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parsed config": {
+      "main": [
+        [
+          {
+            "node": "Generate user key",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate user key": {
+      "main": [
+        [
+          {
+            "node": "Set start_time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reranker Cohere": {
+      "ai_reranker": [
+        [
+          {
+            "node": "vectorStore",
+            "type": "ai_reranker",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "text-embedding-3-large": {
+      "ai_embedding": [
+        [
+          {
+            "node": "vectorStore",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "vectorStore": {
+      "ai_tool": [
+        [
+          {
+            "node": "agente",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get input": {
+      "main": [
+        [
+          {
+            "node": "Do we have a message?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Do we have a message?": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Noop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "agente": {
+      "main": [
+        [
+          {
+            "node": "Parse output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "think": {
+      "ai_tool": [
+        [
+          {
+            "node": "agente",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "now": {
+      "ai_tool": [
+        [
+          {
+            "node": "agente",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse output": {
+      "main": [
+        [
+          {
+            "node": "Split messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split messages": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Noop1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a message": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Create a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop and Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set start_time": {
+      "main": [
+        [
+          {
+            "node": "agente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "saveUnansweredQuestion": {
+      "ai_tool": [
+        [
+          {
+            "node": "agente",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "It's a message?": {
+      "main": [
+        [
+          {
+            "node": "Get input",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Noop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "agente",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "gpt-4.1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "agente",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "saveExecutionProgress": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "e7e3b218-5f10-4dbd-bf63-2a9cd57a1152",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1e6099a26cdc3acc22742f0a46824703c7c6c4fc46e9bb4bfd98fe245bfd7b0a"
+  },
+  "id": "w6ZKrQjv7iSxOPFO",
+  "tags": []
+}
